@@ -74,6 +74,30 @@ orderRouter.get(
   })
 );
 
+// Chaos testing
+let enableChaos = false;
+
+orderRouter.put(
+  '/chaos/:state',
+  authRouter.authenticateToken,
+  asyncHandler(async (req, res) => {
+    if (!req.user.isRole(Role.Admin)) {
+      throw new StatusCodeError('Unauthorized', 403);
+    }
+
+    enableChaos = req.params.state === 'true';
+    res.json({ chaos: enableChaos });
+  })
+);
+
+orderRouter.post('/', (req, res, next) => {
+  if (enableChaos && Math.random() < 0.5) {
+    metrics.recordPizzaPurchase(false, 0, 0, 0);
+    throw new StatusCodeError('Chaos monkey', 500);
+  }
+  next();
+});
+
  // createOrder
 orderRouter.post(
   '/',
