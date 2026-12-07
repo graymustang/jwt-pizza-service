@@ -67,7 +67,7 @@ authRouter.post(
 
     if (typeof password !== 'string' || password.length < 10) {
       return res.status(400).json({
-        message: 'Password must be at least 15 characters long'
+        message: 'Password must be at least 10 characters long'
       });
     }
     const user = await DB.addUser({ name, email, password, roles: [{ role: Role.Diner }] });
