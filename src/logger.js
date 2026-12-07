@@ -1,5 +1,4 @@
 const { AsyncLocalStorage } = require('async_hooks');
-const config = require('./config.js');
 
 const requestContext = new AsyncLocalStorage();
 const sensitiveField = /(authorization|password|passwd|token|jwt|secret|api.?key|cookie|email|phone|address|credit.?card|(^|first|last)name)/i;
@@ -29,9 +28,9 @@ function safeUser(user) {
   };
 }
 
-function currentUser() {
-  return requestContext.getStore()?.user;
-}
+// function currentUser() {
+//   return requestContext.getStore()?.user;
+// }
 
 // function sendLogToGrafana(event) {
 //   const { logging } = config;
@@ -66,7 +65,7 @@ function currentUser() {
 
 function log(event) {
   //sendLogToGrafana({ timestamp: new Date().toISOString(), ...event, user: event.user ?? currentUser() });
-  return
+  return event;
 }
 
 function httpLogger(req, res, next) {
