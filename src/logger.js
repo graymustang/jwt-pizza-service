@@ -33,39 +33,40 @@ function currentUser() {
   return requestContext.getStore()?.user;
 }
 
-function sendLogToGrafana(event) {
-  const { logging } = config;
-  if (!logging?.endpointUrl || !logging?.accountId || !logging?.apiKey) return;
+// function sendLogToGrafana(event) {
+//   const { logging } = config;
+//   if (!logging?.endpointUrl || !logging?.accountId || !logging?.apiKey) return;
 
-  const timestamp = `${Date.now()}000000`;
-  const payload = {
-    streams: [
-      {
-        stream: { source: logging.source || 'jwt-pizza-service' },
-        values: [[timestamp, JSON.stringify(sanitize(event))]],
-      },
-    ],
-  };
+//   const timestamp = `${Date.now()}000000`;
+//   const payload = {
+//     streams: [
+//       {
+//         stream: { source: logging.source || 'jwt-pizza-service' },
+//         values: [[timestamp, JSON.stringify(sanitize(event))]],
+//       },
+//     ],
+//   };
 
-  Promise.resolve()
-    .then(() => fetch(logging.endpointUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Basic ${Buffer.from(`${logging.accountId}:${logging.apiKey}`).toString('base64')}`,
-      },
-      body: JSON.stringify(payload),
-    }))
-    .then((response) => {
-      if (!response.ok) console.error(`Grafana log push failed with status ${response.status}`);
-    })
-    .catch((error) => {
-      console.error(`Grafana log push failed: ${sanitize(error.message)}`);
-    });
-}
+//   Promise.resolve()
+//     .then(() => fetch(logging.endpointUrl, {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         Authorization: `Basic ${Buffer.from(`${logging.accountId}:${logging.apiKey}`).toString('base64')}`,
+//       },
+//       body: JSON.stringify(payload),
+//     }))
+//     .then((response) => {
+//       if (!response.ok) console.error(`Grafana log push failed with status ${response.status}`);
+//     })
+//     .catch((error) => {
+//       console.error(`Grafana log push failed: ${sanitize(error.message)}`);
+//     });
+// }
 
 function log(event) {
-  sendLogToGrafana({ timestamp: new Date().toISOString(), ...event, user: event.user ?? currentUser() });
+  //sendLogToGrafana({ timestamp: new Date().toISOString(), ...event, user: event.user ?? currentUser() });
+  return
 }
 
 function httpLogger(req, res, next) {

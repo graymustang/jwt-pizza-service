@@ -96,7 +96,7 @@ async function registerUser(service) {
     const testUser = {
         name: 'pizza diner',
         email: `${randomName()}@test.com`,
-        password: 'a',
+        password: 'password',
     };
     const registerRes = await service.post('/api/auth').send(testUser);
     registerRes.body.user.password = testUser.password;

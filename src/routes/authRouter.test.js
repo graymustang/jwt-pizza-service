@@ -1,7 +1,7 @@
 const request = require('supertest');
 const app = require('../service');
 
-const testUser = { name: 'pizza diner', email: 'reg@test.com', password: 'aaaaaaaaaa' };
+const testUser = { name: 'pizza diner', email: 'reg@test.com', password: 'aaaaaaaa' };
 let testUserAuthToken;
 
 beforeAll(async () => {
