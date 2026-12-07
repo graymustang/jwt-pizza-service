@@ -9,6 +9,7 @@ const version = require('./version.json');
 const config = require('./config.js');
 
 const app = express();
+app.disable('x-powered-by');
 app.use(metrics.requestTracker);
 app.use(logger.httpLogger);
 app.use(express.json());
@@ -53,8 +54,14 @@ app.use('*', (req, res) => {
 // Default error handler for all exceptions and errors.
 app.use((err, req, res, next) => {
   logger.logException(err, req);
-  res.status(err.statusCode ?? 500).json({ message: err.message, stack: err.stack });
-  next();
+
+  if (res.headersSent) {
+    return next(err);
+  }
+  const status = err.statusCode ?? 500;
+  const message = status >= 500 ? 'Internal server error' : err.message;
+
+  res.status(status).json({ message });
 });
 
 module.exports = app;
