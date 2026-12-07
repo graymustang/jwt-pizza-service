@@ -64,13 +64,19 @@ authRouter.post(
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'name, email, and password are required' });
     }
+
+    if (typeof password !== 'string' || password.length < 10) {
+      return res.status(400).json({
+        message: 'Password must be at least 15 characters long'
+      });
+    }
     const user = await DB.addUser({ name, email, password, roles: [{ role: Role.Diner }] });
     const auth = await setAuth(user);
     res.json({ user: user, token: auth });
   })
 );
 
- // login
+// login
 authRouter.put(
   '/',
   asyncHandler(async (req, res) => {
