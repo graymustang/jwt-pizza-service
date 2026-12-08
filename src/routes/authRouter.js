@@ -4,8 +4,20 @@ const jwt = require('jsonwebtoken');
 const config = require('../config.js');
 const { asyncHandler } = require('../endpointHelper.js');
 const { DB, Role } = require('../database/database.js');
+const { rateLimit } = require('express-rate-limit');
 
 const authRouter = express.Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    message: 'Too many login attempts. Try again later.'
+  }
+});
 
 authRouter.docs = [
   {
@@ -79,6 +91,7 @@ authRouter.post(
 // login
 authRouter.put(
   '/',
+  loginLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
 
