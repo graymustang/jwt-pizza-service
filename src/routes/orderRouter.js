@@ -98,12 +98,34 @@ orderRouter.post('/', (req, res, next) => {
   next();
 });
 
- // createOrder
+// createOrder
 orderRouter.post(
   '/',
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     const orderReq = req.body;
+    const menu = await DB.getMenu();
+
+    if (!Array.isArray(orderReq.items) || !orderReq.items.length) {
+      throw new StatusCodeError('Invalid order items', 400);
+    }
+
+    orderReq.items = orderReq.items.map((item) => {
+      const menuItem = menu.find(
+        (m) => Number(m.id) === Number(item.menuId)
+      );
+
+      if (!menuItem) {
+        throw new StatusCodeError('Invalid menu item', 400);
+      }
+
+      return {
+        menuId: menuItem.id,
+        description: menuItem.title,
+        price: Number(menuItem.price),
+      };
+    });
+
     const order = await DB.addDinerOrder(req.user, orderReq);
     const start = performance.now();
     const factoryRequest = {
